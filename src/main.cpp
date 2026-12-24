@@ -373,29 +373,34 @@ bool runExportSequencesCli(rs::RenderPipeline& pipeline,
     const std::filesystem::path exportsDir = std::filesystem::current_path() / "exports";
     std::filesystem::create_directories(exportsDir);
 
-    // Export 1080p static showcase beauty still (PNG + HDR) framing the full disk before camera flyby
-    {
-        camera.setMode(rs::CameraMode::FreeFlight);
-        const glm::vec3 showcasePos(0.0f, 3.8f, 18.0f);
-        camera.setPosition(showcasePos);
-        const glm::vec3 dir = glm::normalize(-showcasePos);
-        camera.pitchDegMutable() = glm::degrees(std::asin(std::clamp(dir.y, -0.999f, 0.999f)));
-        camera.yawDegMutable() = glm::degrees(std::atan2(dir.z, dir.x));
-        camera.setFovDegrees(54.0f);
-        camera.processMouseDrag(1e-4f, 0.0f);
+    const bool isSpotlightPreset =
+        (presetArg == "spotlight" || presetArg == "wormhole-roundtrip" || presetArg == "kerr-plunge");
+
+    if (!isSpotlightPreset) {
+        // Export 1080p static showcase beauty still (PNG + HDR) framing the full disk before camera flyby
+        {
+            camera.setMode(rs::CameraMode::FreeFlight);
+            const glm::vec3 showcasePos(0.0f, 3.8f, 18.0f);
+            camera.setPosition(showcasePos);
+            const glm::vec3 dir = glm::normalize(-showcasePos);
+            camera.pitchDegMutable() = glm::degrees(std::asin(std::clamp(dir.y, -0.999f, 0.999f)));
+            camera.yawDegMutable() = glm::degrees(std::atan2(dir.z, dir.x));
+            camera.setFovDegrees(54.0f);
+            camera.processMouseDrag(1e-4f, 0.0f);
+        }
+        pipeline.renderFrame(camera, 1920, 1080);
+        glFinish();
+        const auto showcasePng = exportsDir / "showcase_kerr_1080p.png";
+        const auto showcaseHdr = exportsDir / "showcase_kerr_1080p.hdr";
+        const int stillSpp = std::max(16, spp);
+        if (!pipeline.exportFramePng(showcasePng, camera, stillSpp) ||
+            !pipeline.exportFrameHdr(showcaseHdr, camera, stillSpp)) {
+            std::cerr << "[FAIL] Failed exporting 1080p showcase PNG/HDR stills.\n";
+            return false;
+        }
+        std::cout << "[PASS] Exported 1080p showcase still (" << stillSpp << " SPP): "
+                  << showcasePng << " & " << showcaseHdr << "\n";
     }
-    pipeline.renderFrame(camera, 1920, 1080);
-    glFinish();
-    const auto showcasePng = exportsDir / "showcase_kerr_1080p.png";
-    const auto showcaseHdr = exportsDir / "showcase_kerr_1080p.hdr";
-    const int stillSpp = std::max(16, spp);
-    if (!pipeline.exportFramePng(showcasePng, camera, stillSpp) ||
-        !pipeline.exportFrameHdr(showcaseHdr, camera, stillSpp)) {
-        std::cerr << "[FAIL] Failed exporting 1080p showcase PNG/HDR stills.\n";
-        return false;
-    }
-    std::cout << "[PASS] Exported 1080p showcase still (" << stillSpp << " SPP): "
-              << showcasePng << " & " << showcaseHdr << "\n";
 
     auto exportOne = [&](rs::SequencePreset preset, const char* dirName, const char* label) -> bool {
         rs::SequenceConfig seqCfg;
@@ -428,8 +433,20 @@ bool runExportSequencesCli(rs::RenderPipeline& pipeline,
             return false;
         }
     }
-    if (presetArg != "all" && presetArg != "kerr" && presetArg != "wormhole") {
-        std::cerr << "[FAIL] Unknown --seq-preset value: " << presetArg << " (expected all|kerr|wormhole)\n";
+    if (presetArg == "spotlight" || presetArg == "wormhole-roundtrip") {
+        if (!exportOne(rs::SequencePreset::WormholeRoundTrip, "seq_wormhole_roundtrip", "Spotlight Wormhole Round-Trip")) {
+            return false;
+        }
+    }
+    if (presetArg == "spotlight" || presetArg == "kerr-plunge") {
+        if (!exportOne(rs::SequencePreset::KerrSpinPlunge, "seq_kerr_plunge", "Spotlight Kerr Spin-Up & Plunge")) {
+            return false;
+        }
+    }
+    if (presetArg != "all" && presetArg != "kerr" && presetArg != "wormhole" &&
+        presetArg != "spotlight" && presetArg != "wormhole-roundtrip" && presetArg != "kerr-plunge") {
+        std::cerr << "[FAIL] Unknown --seq-preset value: " << presetArg
+                  << " (expected all|kerr|wormhole|spotlight|wormhole-roundtrip|kerr-plunge)\n";
         return false;
     }
     return true;

@@ -56,6 +56,8 @@ bool configRequiresAccumReset(const RenderConfig& a, const RenderConfig& b) {
            std::abs(a.renderScale - b.renderScale) > 1e-5f ||
            std::abs(a.bhMass - b.bhMass) > 1e-5f ||
            std::abs(a.wormholeThroat - b.wormholeThroat) > 1e-5f ||
+           a.wormholeSignedL != b.wormholeSignedL ||
+           std::abs(a.wormholeCamL - b.wormholeCamL) > 1e-5f ||
            std::abs(a.escapeRadius - b.escapeRadius) > 1e-5f ||
            std::abs(a.spinA - b.spinA) > 1e-5f ||
            std::abs(a.fixedStepSize - b.fixedStepSize) > 1e-6f ||
@@ -345,8 +347,8 @@ void RenderPipeline::dispatchComputePass(const Camera& camera) {
     CameraUBO camData{};
     camData.posTanHalfFov = glm::vec4(basis.position, basis.tanHalfFov);
     camData.forwardAspect = glm::vec4(basis.forward, basis.aspect);
-    camData.rightPad = glm::vec4(basis.right, 0.0f);
-    camData.upPad = glm::vec4(basis.up, 0.0f);
+    camData.rightPad = glm::vec4(basis.right, config_.wormholeSignedL ? 1.0f : 0.0f);
+    camData.upPad = glm::vec4(basis.up, config_.wormholeCamL);
     camData.betaPad = glm::vec4(camera.beta(), 0.0f);
     cameraUbo_.update(camData);
 
