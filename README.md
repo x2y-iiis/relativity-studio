@@ -6,13 +6,17 @@
 
 ## Visual Showcase
 
-### Kerr Spinning Black Hole ($a/M = 0.99$, Volumetric Disk & Relativistic Beaming)
+### Kerr Spinning Black Hole — Polar Sweep & Relativistic Free-Fall Plunge ($a/M = 0.99$)
 
-https://github.com/user-attachments/assets/13196577-5ab0-47e5-a155-4c0ba23777cb
+Polar-to-equatorial flyover transitioning into a prograde Kerr free-fall geodesic ($L_z = 1.10M$), featuring a procedural 3D volumetric accretion disk, $g^4$ Doppler beaming, moving-observer relativistic aberration, and physical HDR bloom (`1080p, 24 SPP`).
 
-### Morris-Thorne Traversable Wormhole (Dual-Universe 4K HDR Lensing)
+https://github.com/user-attachments/assets/3cf1e183-9e92-48a3-a15f-86a958a2e408
 
-https://github.com/user-attachments/assets/3853e4ef-82a6-4cc9-bc84-6cee0bfa2925
+### Morris-Thorne Traversable Wormhole — Round-Trip Dual-Universe Traversal
+
+Full round-trip traversal through the wormhole throat ($l: +11.5 \to 0 \to -11.5 \to 0 \to +11.5$) connecting two distinct 4K HDR universes: entering Universe B head-on, turning around, and crossing back sideways across the Einstein-ring dimensional boundary (`1080p, 24 SPP`).
+
+https://github.com/user-attachments/assets/f6c35473-fa04-425c-8800-1bef7f1f8496
 
 ---
 
