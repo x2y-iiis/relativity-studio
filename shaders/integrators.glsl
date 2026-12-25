@@ -213,27 +213,30 @@ TraceResult traceSchwarzschild(vec3 camPos, vec3 localSkyDir, float gCam) {
         vec3 stepV = finished ? dummyVel : vel;
         float stepR = length(stepP);
 
+        // Shared near-disk / volumetric step cap for both fixed RK4 and adaptive Cash-Karp
+        float stepCap = maxH;
+        if (!finished) {
+            if (volDisk) {
+                float volStep = volumetricStepSize();
+                if (occGrid) {
+                    float safeDist = queryOccupancySafeDist(stepP);
+                    stepCap = (safeDist <= 1e-4) ? min(maxH, volStep) : min(maxH, max(volStep, safeDist));
+                } else if (stepR <= uAccelParams.y + 0.5) {
+                    stepCap = min(maxH, volStep);
+                }
+            } else if (diskEnabled && abs(stepP.y) < 2.0 * scaleM && stepR < uDiskParams.y + 2.0 * scaleM) {
+                stepCap = min(maxH, 0.45 * scaleM);
+            }
+        }
+
         if (!adaptive) {
-            float stepDt = fixedH * (finished ? 1.0 : clamp(stepR / (3.2 * M), 0.35, 3.2));
+            float stepDt = finished ? fixedH : min(fixedH, stepCap);
             rk4SchwarzschildStep(stepP, stepV, M, stepDt);
         } else {
             vec3 nextP = stepP;
             vec3 nextV = stepV;
             float err = 0.0;
-            // [RESTORED-D1] Occupancy Grid stepCap + volumetricStepSize
-            float stepCap = maxH;
             if (!finished) {
-                if (volDisk) {
-                    float volStep = volumetricStepSize();
-                    if (occGrid) {
-                        float safeDist = queryOccupancySafeDist(stepP);
-                        stepCap = (safeDist <= 1e-4) ? min(maxH, volStep) : min(maxH, max(volStep, safeDist));
-                    } else if (stepR <= uAccelParams.y + 0.5) {
-                        stepCap = min(maxH, volStep);
-                    }
-                } else if (diskEnabled && abs(stepP.y) < 2.0 * scaleM && stepR < uDiskParams.y + 2.0 * scaleM) {
-                    stepCap = min(maxH, 0.45 * scaleM);
-                }
                 h = min(h, stepCap);
             }
             for (int attempt = 0; attempt < 8; ++attempt) {
@@ -358,11 +361,15 @@ void cashKarpWormholeStep(vec3 s, float b, float b0, float h, out vec3 out5, out
     outRelErr = max(dl, max(dvl, dphi));
 }
 
-vec3 wormholeExitDir(vec3 s, float b, float b0, vec3 e1, vec3 e2) {
+vec3 wormholeExitDir(vec3 s, float b, float b0, vec3 e1, vec3 e2, bool signedMode) {
     float tailPhi = (s.x * s.y > 0.0)
         ? atan(b / sqrt(b0 * b0 + s.x * s.x), abs(s.y))
         : 0.0;
     float finalPhi = s.z + tailPhi;
+    if (signedMode) {
+        vec3 radialAxis = (s.x >= 0.0) ? e1 : -e1;
+        return normalize(radialAxis * cos(finalPhi) + e2 * sin(finalPhi));
+    }
     vec3 u = e1 * cos(finalPhi) + e2 * sin(finalPhi);
     return normalize((s.x >= 0.0) ? u : -u);
 }
@@ -378,12 +385,14 @@ TraceResult traceWormhole(vec3 camPos, vec3 localSkyDir, float gCam) {
 
     float b0 = max(uMetricParams.y, 1e-3);
     float scaleB0 = max(b0 / 2.2, 1.0);
-    float escapeR = max(uMetricParams.z * scaleB0, length(camPos) + max(5.0, 2.5 * b0));
+    bool signedMode = (uCamRightPad.w > 0.5);
+    float camLen = max(length(camPos), 1e-5);
+    float l0 = signedMode ? uCamUpPad.w : max(camLen, 1e-3);
+    float escapeR = max(uMetricParams.z * scaleB0, abs(l0) + max(5.0, 2.5 * b0));
     int maxSteps = max(uMetricConfig.z, 1);
     bool adaptive = (uMetricConfig.y == 1);
 
-    float l0 = max(length(camPos), 1e-3);
-    vec3 e1 = camPos / l0;
+    vec3 e1 = camPos / camLen;
     float nr = dot(localSkyDir, e1);
     vec3 nPerp = localSkyDir - e1 * nr;
     float nt = length(nPerp);
@@ -401,7 +410,7 @@ TraceResult traceWormhole(vec3 camPos, vec3 localSkyDir, float gCam) {
     for (int i = 0; i < maxSteps; ++i) {
         if (abs(s.x) >= escapeR && s.x * s.y > 0.0) {
             res.outcome = (s.x >= 0.0) ? 0 : 2;
-            res.finalDir = wormholeExitDir(s, b, b0, e1, e2);
+            res.finalDir = wormholeExitDir(s, b, b0, e1, e2, signedMode);
             res.steps = uint(i);
             return res;
         }
@@ -431,7 +440,7 @@ TraceResult traceWormhole(vec3 camPos, vec3 localSkyDir, float gCam) {
     }
 
     res.outcome = (s.x >= 0.0) ? 0 : 2;
-    res.finalDir = wormholeExitDir(s, b, b0, e1, e2);
+    res.finalDir = wormholeExitDir(s, b, b0, e1, e2, signedMode);
     return res;
 }
 

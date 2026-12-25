@@ -57,6 +57,7 @@ public:
 
     float& yawDegMutable() { return yawDeg_; }
     float& pitchDegMutable() { return pitchDeg_; }
+    void syncBasis() { updateBasisVectors(); }
     float& fovDegMutable() { return fovDeg_; }
     float& moveSpeedMutable() { return moveSpeed_; }
     float& orbitDistanceMutable() { return orbitDistance_; }

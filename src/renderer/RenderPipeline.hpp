@@ -63,6 +63,8 @@ struct RenderConfig {
 
     float bhMass = 1.0f;
     float wormholeThroat = 2.2f;
+    bool wormholeSignedL = false;
+    float wormholeCamL = 10.0f;
     float escapeRadius = 60.0f;
     float spinA = 0.0f;
 

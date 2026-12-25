@@ -13,7 +13,9 @@ namespace rs {
 
 enum class SequencePreset : int {
     KerrFlyby = 0,
-    WormholeTraversal = 1
+    WormholeTraversal = 1,
+    WormholeRoundTrip = 2,
+    KerrSpinPlunge = 3
 };
 
 struct CameraKeyframe {
