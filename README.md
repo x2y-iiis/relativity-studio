@@ -10,13 +10,13 @@
 
 Polar-to-equatorial flyover transitioning into a prograde Kerr free-fall geodesic ($L_z = 1.10M$), featuring a procedural 3D volumetric accretion disk, $g^4$ Doppler beaming, moving-observer relativistic aberration, and physical HDR bloom (`1080p, 24 SPP`).
 
-https://github.com/user-attachments/assets/3cf1e183-9e92-48a3-a15f-86a958a2e408
+https://github.com/user-attachments/assets/74ad04af-e688-4770-9c5c-50a0b6f6a030
 
 ### Morris-Thorne Traversable Wormhole — Round-Trip Dual-Universe Traversal
 
 Full round-trip traversal through the wormhole throat ($l: +11.5 \to 0 \to -11.5 \to 0 \to +11.5$) connecting two distinct 4K HDR universes: entering Universe B head-on, turning around, and crossing back sideways across the Einstein-ring dimensional boundary (`1080p, 24 SPP`).
 
-https://github.com/user-attachments/assets/f6c35473-fa04-425c-8800-1bef7f1f8496
+https://github.com/user-attachments/assets/9ca33083-26f9-4aaf-a520-a4a34a810aac
 
 ---
 
